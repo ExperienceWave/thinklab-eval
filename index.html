@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThinkLab+ Evaluator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800;900&display=swap');
+
+  :root {
+    --think: #0040A8;
+    --act: #D40000;
+    --create: #F5C518;
+    --black: #111111;
+    --white: #FFFFFF;
+    --gray: #F2F2F2;
+    --border: #111111;
+    --muted: #888888;
+    --navy: #1A2340;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--black);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+  .header-logo span { color: var(--create); }
+  .header-session {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── HOME SCREEN ── */
+  #screen-home {
+    display: none;
+    min-height: calc(100vh - 56px);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+  }
+  #screen-home.active { display: flex; }
+
+  .home-card {
+    width: 100%;
+    max-width: 480px;
+    border: 3px solid var(--border);
+    background: var(--white);
+  }
+  .home-card-header {
+    background: var(--black);
+    padding: 24px 28px;
+  }
+  .home-card-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .home-card-header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .home-pillars {
+    display: flex;
+    border-bottom: 3px solid var(--border);
+  }
+  .home-pillar {
+    flex: 1;
+    height: 8px;
+  }
+  .home-pillar.think { background: var(--think); }
+  .home-pillar.act { background: var(--act); }
+  .home-pillar.create { background: var(--create); }
+  .home-card-body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--border);
+    background: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn:hover { background: var(--black); color: var(--white); }
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { background: var(--think); }
+  .btn span { float: right; opacity: 0.5; }
+
+  .session-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .session-item {
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .session-item:hover { background: var(--gray); }
+  .session-item .meta { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .session-divider {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 8px 0 4px;
+  }
+
+  /* ── SETUP SCREEN ── */
+  #screen-setup { padding: 24px; max-width: 600px; margin: 0 auto; }
+  .setup-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+  .setup-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .setup-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  .form-input {
+    padding: 12px 14px;
+    border: 2.5px solid var(--border);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    outline: none;
+    background: var(--white);
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--think); }
+
+  .learner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .learner-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .learner-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    width: 24px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .learner-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .learner-input:focus { border-color: var(--think); }
+  .learner-input.filled { border-color: var(--think); background: #f0f5ff; }
+
+  /* ── EVAL SCREEN ── */
+  #screen-eval { display: none; flex-direction: column; min-height: calc(100vh - 56px); }
+  #screen-eval.active { display: flex; }
+
+  .learner-tabs {
+    background: var(--black);
+    padding: 12px 16px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    position: sticky;
+    top: 56px;
+    z-index: 90;
+    border-bottom: 3px solid var(--border);
+  }
+  .learner-tab {
+    padding: 8px 14px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid #444;
+    color: #aaa;
+    background: transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    margin-bottom: 8px;
+  }
+  .learner-tab:hover { border-color: #888; color: var(--white); }
+  .learner-tab.active {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+  }
+  .learner-tab.scored { border-color: var(--create); color: var(--create); }
+  .learner-tab.scored.active { background: var(--white); color: var(--black); border-color: var(--white); }
+
+  .eval-body { flex: 1; padding: 20px 16px; max-width: 700px; margin: 0 auto; width: 100%; }
+
+  .eval-learner-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .archetype-badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    background: var(--navy);
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+
+  /* pillar sections */
+  .pillar-section { margin-bottom: 20px; border: 2.5px solid var(--border); }
+  .pillar-header {
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pillar-header.think { background: var(--think); }
+  .pillar-header.act { background: var(--act); }
+  .pillar-header.create { background: var(--create); }
+  .pillar-header.think .pillar-name,
+  .pillar-header.act .pillar-name { color: var(--white); }
+  .pillar-header.create .pillar-name { color: var(--black); }
+  .pillar-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .pillar-score-display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    padding: 2px 10px;
+    background: rgba(255,255,255,0.25);
+    min-width: 48px;
+    text-align: center;
+  }
+  .pillar-header.think .pillar-score-display,
+  .pillar-header.act .pillar-score-display { color: var(--white); }
+  .pillar-header.create .pillar-score-display { color: var(--black); background: rgba(0,0,0,0.12); }
+
+  .capability-row {
+    padding: 14px 16px;
+    border-top: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .capability-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .capability-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .rating-buttons {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .rating-btn {
+    width: 40px;
+    height: 36px;
+    border: 2px solid #ccc;
+    background: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rating-btn:hover { border-color: var(--black); }
+  .rating-btn.selected-1 { background: #fff0f0; border-color: var(--act); color: var(--act); }
+  .rating-btn.selected-2 { background: #fff8e0; border-color: #b8860b; color: #b8860b; }
+  .rating-btn.selected-3 { background: #f0f5ff; border-color: var(--think); color: var(--think); }
+
+  .rating-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .remarks-field {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #ddd;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 52px;
+    outline: none;
+    color: var(--black);
+    transition: border-color 0.15s;
+  }
+  .remarks-field:focus { border-color: var(--think); }
+  .remarks-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  /* archetype panel */
+  .archetype-panel {
+    margin-top: 20px;
+    border: 3px solid var(--border);
+    background: var(--navy);
+    color: var(--white);
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .archetype-scores {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pillar-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .pillar-chip-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    opacity: 0.7;
+  }
+  .pillar-chip-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .pillar-chip-value.think { color: #6fa3ff; }
+  .pillar-chip-value.act { color: #ff8080; }
+  .pillar-chip-value.create { color: var(--create); }
+  .archetype-info { flex: 1; }
+  .archetype-label-sm {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .archetype-name-lg {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--create);
+  }
+  .archetype-desc {
+    font-size: 12px;
+    color: #bbb;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .anchor-gap-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .anchor-chip, .gap-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    letter-spacing: 0.5px;
+  }
+  .anchor-chip { background: #2a6fff; color: white; }
+  .gap-chip { background: #cc2200; color: white; }
+
+  /* ── SUMMARY SCREEN ── */
+  #screen-summary { padding: 20px 16px; max-width: 900px; margin: 0 auto; }
+  .summary-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    margin-bottom: 4px;
+  }
+  .summary-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .summary-table th {
+    background: var(--black);
+    color: var(--white);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+    border: 1px solid #333;
+  }
+  .summary-table th.think { background: var(--think); }
+  .summary-table th.act { background: var(--act); }
+  .summary-table th.create { background: var(--create); color: var(--black); }
+  .summary-table td {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    vertical-align: top;
+  }
+  .summary-table tr:nth-child(even) td { background: var(--gray); }
+  .summary-table .name-cell { font-weight: 700; }
+  .summary-table .archetype-cell {
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .summary-table .score-cell {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    text-align: center;
+  }
+  .summary-table .score-cell.think { color: var(--think); }
+  .summary-table .score-cell.act { color: var(--act); }
+  .summary-table .score-cell.create { color: #b8860b; }
+  .summary-table .remarks-cell {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 200px;
+  }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 10px 18px;
+    border: 2.5px solid var(--border);
+    background: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-sm:hover { background: var(--black); color: var(--white); }
+  .btn-sm.primary { background: var(--black); color: var(--white); }
+  .btn-sm.primary:hover { background: var(--think); }
+  .btn-sm.danger { border-color: var(--act); color: var(--act); }
+  .btn-sm.danger:hover { background: var(--act); color: var(--white); }
+
+  /* nav bar bottom */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 2.5px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .bottom-nav.hidden { display: none; }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 2px solid var(--border);
+    transition: background 0.15s;
+  }
+  .nav-btn:last-child { border-right: none; }
+  .nav-btn:hover { background: var(--gray); }
+  .nav-btn.active { background: var(--black); color: var(--white); }
+
+  .eval-body-padded { padding-bottom: 80px; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--black);
+    color: var(--white);
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">THINK<span>LAB+</span> <span style="font-size:13px;color:#888;font-weight:400;margin-left:8px;">EVALUATOR</span></div>
+  <div class="header-session" id="header-session"></div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-card">
+    <div class="home-card-header">
+      <h1>WORKSHOP<br>EVALUATOR</h1>
+      <p>Observer tool · ThinkLab+ facilitators</p>
+    </div>
+    <div class="home-pillars">
+      <div class="home-pillar think"></div>
+      <div class="home-pillar act"></div>
+      <div class="home-pillar create"></div>
+    </div>
+    <div class="home-card-body">
+      <button class="btn btn-primary" onclick="startNewSession()">+ New Session <span>→</span></button>
+      <div id="existing-sessions-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup">
+  <div style="padding: 24px; max-width: 600px; margin: 0 auto;">
+    <div class="setup-title">Setup Session</div>
+    <div class="setup-sub">Enter a session name and learner names. You can add up to 20 learners.</div>
+    <div class="setup-form">
+      <div class="form-field">
+        <div class="form-label">Session Name</div>
+        <input class="form-input" id="session-name-input" placeholder="e.g. Group A · June 2026" />
+      </div>
+      <div class="form-field">
+        <div class="form-label">Learner Names <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(fill in the names you have, leave rest blank)</span></div>
+        <div class="learner-grid" id="learner-inputs"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm primary" onclick="saveSession()">Save & Start Evaluating →</button>
+        <button class="btn-sm" onclick="showScreen('home')">← Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EVAL -->
+<div class="screen" id="screen-eval">
+  <div class="learner-tabs" id="learner-tabs"></div>
+  <div class="eval-body eval-body-padded" id="eval-body"></div>
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" onclick="showEvalNav('eval')">Evaluate</button>
+    <button class="nav-btn" onclick="showEvalNav('summary')">Summary</button>
+    <button class="nav-btn" onclick="exportCSV()">Export CSV</button>
+    <button class="nav-btn" onclick="showScreen('home')">Home</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="screen-summary">
+  <div class="summary-title">Session Summary</div>
+  <div class="summary-sub" id="summary-sub"></div>
+  <div id="summary-table-wrap"></div>
+  <div class="btn-row">
+    <button class="btn-sm primary" onclick="showEvalNav('eval')">← Back to Evaluate</button>
+    <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+  </div>
+  <div style="height:80px"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const CAPABILITIES = [
+  { id: 'curiosity',         pillar: 'think', name: 'Curiosity' },
+  { id: 'critical_thinking', pillar: 'think', name: 'Critical Thinking' },
+  { id: 'self_direction',    pillar: 'act',   name: 'Self-Direction' },
+  { id: 'resilience',        pillar: 'act',   name: 'Resilience' },
+  { id: 'judgment',          pillar: 'create',name: 'Judgment' },
+  { id: 'communication',     pillar: 'create',name: 'Communication' },
+];
+const PILLARS = ['think', 'act', 'create'];
+const PILLAR_LABELS = { think: 'THINK', act: 'ACT', create: 'CREATE' };
+const RATING_LABELS = { 1: 'Developing', 2: 'Emerging', 3: 'Strong' };
+
+const ARCHETYPES = {
+  'think-act':    { name: 'Visionary',   desc: 'Leads with ideas, moves into action. Sees the big picture and drives toward it.' },
+  'think-create': { name: 'Strategist',  desc: 'Analytical thinker with a structured approach. Plans carefully before creating.' },
+  'act-think':    { name: 'Explorer',    desc: 'Curious doer who learns by trying. Takes initiative and figures it out as they go.' },
+  'act-create':   { name: 'Builder',     desc: 'Makes things happen. Focused on execution and tangible results.' },
+  'create-think': { name: 'Storyteller', desc: 'Communicates with impact. Translates complex ideas into compelling narratives.' },
+  'create-act':   { name: 'Creator',     desc: 'Expresses and experiments. Generates new forms and ideas through making.' },
+  'think-think':  { name: 'Commander',   desc: 'Dual-strength thinker and actor. Sets direction and delivers with authority.' },
+  'think-create2':{ name: 'Inventor',    desc: 'Strong in thinking and creating. Imagines and builds new solutions.' },
+  'act-create2':  { name: 'Performer',   desc: 'Acts and creates with energy. Delivers memorable, high-impact work.' },
+  'balanced':     { name: 'Integrator',  desc: 'Balanced across all pillars. Adapts fluidly to any role or challenge.' },
+};
+
+function deriveArchetype(scores) {
+  // scores = { think: n, act: n, create: n }  (each 2–6)
+  const t = scores.think, a = scores.act, c = scores.create;
+  if (!t || !a || !c) return null;
+  // Balanced
+  if (t === a && a === c) return { ...ARCHETYPES['balanced'], anchor: null, gap: null };
+  // Hybrid: two pillars tied at top
+  const max = Math.max(t, a, c);
+  const tops = PILLARS.filter(p => scores[p] === max);
+  if (tops.length === 2) {
+    const key = tops.sort().join('-');
+    const hybridMap = {
+      'act-think': 'think-think',
+      'create-think': 'think-create2',
+      'act-create': 'act-create2',
+    };
+    const arch = ARCHETYPES[hybridMap[key]] || ARCHETYPES['balanced'];
+    const min = Math.min(t, a, c);
+    const gap = PILLARS.find(p => scores[p] === min);
+    return { ...arch, anchor: tops, gap };
+  }
+  // Core
+  const anchor = PILLARS.reduce((a, b) => scores[a] > scores[b] ? a : b);
+  const gap = PILLARS.reduce((a, b) => scores[a] < scores[b] ? a : b);
+  const arch = ARCHETYPES[`${anchor}-${gap}`] || ARCHETYPES['balanced'];
+  return { ...arch, anchor, gap };
+}
+
+// ── STATE ──────────────────────────────────────────────────────────────
+let sessions = [];
+let currentSession = null;
+let activeLearnerIdx = 0;
+
+function loadSessions() {
+  try { sessions = JSON.parse(localStorage.getItem('tl_sessions') || '[]'); } catch { sessions = []; }
+}
+function saveSessions() {
+  localStorage.setItem('tl_sessions', JSON.stringify(sessions));
+}
+function newLearner(name) {
+  return { name, ratings: {}, remarks: {} };
+}
+
+// ── SCREENS ──────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  const nav = document.getElementById('bottom-nav');
+  if (id === 'eval' || id === 'summary') {
+    nav.classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.remove('active'));
+    if (id === 'eval') document.querySelectorAll('.nav-btn')[0].classList.add('active');
+    if (id === 'summary') { renderSummary(); document.querySelectorAll('.nav-btn')[1].classList.add('active'); }
+  } else {
+    nav.classList.add('hidden');
+  }
+  if (id === 'home') renderHome();
+  if (id === 'eval') renderEval();
+}
+
+function showEvalNav(which) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (which === 'eval') {
+    showScreen('eval');
+    document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  } else {
+    showScreen('summary');
+    document.querySelectorAll('.nav-btn')[1].classList.add('active');
+  }
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────
+function renderHome() {
+  loadSessions();
+  const wrap = document.getElementById('existing-sessions-wrap');
+  if (sessions.length === 0) { wrap.innerHTML = ''; return; }
+  let html = `<div class="session-divider">Resume Session</div><div class="session-list">`;
+  sessions.slice().reverse().forEach((s, ri) => {
+    const idx = sessions.length - 1 - ri;
+    const count = s.learners.filter(l => l.name).length;
+    const scored = s.learners.filter(l => Object.keys(l.ratings).length > 0).length;
+    html += `<div class="session-item" onclick="loadSession(${idx})">
+      <div>
+        <div>${s.name}</div>
+        <div class="meta">${count} learners · ${scored} scored</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn-sm danger" style="padding:4px 10px;font-size:11px;" onclick="event.stopPropagation();deleteSession(${idx})">Delete</button>
+        →
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  wrap.innerHTML = html;
+}
+
+function startNewSession() {
+  // Build 20 learner inputs
+  let html = '';
+  for (let i = 1; i <= 20; i++) {
+    html += `<div class="learner-input-wrap">
+      <div class="learner-num">${i}</div>
+      <input class="learner-input" id="li-${i}" placeholder="Learner ${i}" oninput="this.classList.toggle('filled', this.value.trim().length>0)" />
+    </div>`;
+  }
+  document.getElementById('learner-inputs').innerHTML = html;
+  document.getElementById('session-name-input').value = '';
+  showScreen('setup');
+  setTimeout(() => document.getElementById('session-name-input').focus(), 50);
+}
+
+function saveSession() {
+  const name = document.getElementById('session-name-input').value.trim() || 'Session ' + (sessions.length + 1);
+  const learners = [];
+  for (let i = 1; i <= 20; i++) {
+    const val = document.getElementById('li-' + i).value.trim();
+    if (val) learners.push(newLearner(val));
+  }
+  if (learners.length === 0) { showToast('Add at least one learner name.'); return; }
+  currentSession = { name, learners, created: Date.now() };
+  sessions.push(currentSession);
+  saveSessions();
+  activeLearnerIdx = 0;
+  document.getElementById('header-session').textContent = name;
+  showScreen('eval');
+}
+
+function loadSession(idx) {
+  currentSession = sessions[idx];
+  activeLearnerIdx = 0;
+  document.getElementById('header-session').textContent = currentSession.name;
+  showScreen('eval');
+}
+
+function deleteSession(idx) {
+  if (!confirm('Delete this session?')) return;
+  sessions.splice(idx, 1);
+  saveSessions();
+  renderHome();
+}
+
+// ── EVAL ──────────────────────────────────────────────────────────────
+function renderEval() {
+  renderTabs();
+  renderLearnerPanel(activeLearnerIdx);
+}
+
+function renderTabs() {
+  const learners = currentSession.learners;
+  let html = '';
+  learners.forEach((l, i) => {
+    const scored = Object.keys(l.ratings).length === 6;
+    html += `<button class="learner-tab${i === activeLearnerIdx ? ' active' : ''}${scored ? ' scored' : ''}" onclick="selectLearner(${i})">${l.name}</button>`;
+  });
+  document.getElementById('learner-tabs').innerHTML = html;
+}
+
+function selectLearner(idx) {
+  activeLearnerIdx = idx;
+  renderTabs();
+  renderLearnerPanel(idx);
+  // scroll eval body to top
+  document.getElementById('eval-body').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function renderLearnerPanel(idx) {
+  const l = currentSession.learners[idx];
+  const pillarScores = getPillarScores(l);
+  const arch = (pillarScores.think && pillarScores.act && pillarScores.create) ? deriveArchetype(pillarScores) : null;
+
+  let html = `<div class="eval-learner-name">${l.name}`;
+  if (arch) html += `<span class="archetype-badge">${arch.name}</span>`;
+  html += `</div>`;
+
+  PILLARS.forEach(pillar => {
+    const caps = CAPABILITIES.filter(c => c.pillar === pillar);
+    const ps = pillarScores[pillar];
+    html += `<div class="pillar-section">
+      <div class="pillar-header ${pillar}">
+        <div class="pillar-name">${PILLAR_LABELS[pillar]}</div>
+        <div class="pillar-score-display">${ps ? ps + '/6' : '—'}</div>
+      </div>`;
+    caps.forEach(cap => {
+      const rating = l.ratings[cap.id] || 0;
+      const remark = l.remarks[cap.id] || '';
+      html += `<div class="capability-row">
+        <div class="capability-top">
+          <div class="capability-name">${cap.name}</div>
+          <div class="rating-buttons">`;
+      [1,2,3].forEach(v => {
+        html += `<button class="rating-btn${rating === v ? ' selected-' + v : ''}" onclick="setRating(${idx},'${cap.id}',${v})" title="${RATING_LABELS[v]}">${v}</button>`;
+      });
+      html += `</div></div>`;
+      if (rating) html += `<div class="rating-label">${RATING_LABELS[rating]}</div>`;
+      html += `<div class="remarks-label">Remarks</div>
+        <textarea class="remarks-field" placeholder="Observations for ${cap.name}..." onchange="setRemark(${idx},'${cap.id}',this.value)">${remark}</textarea>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  // Archetype panel
+  if (arch) {
+    html += `<div class="archetype-panel">
+      <div class="archetype-scores">
+        ${PILLARS.map(p => `<div class="pillar-chip">
+          <div class="pillar-chip-label">${PILLAR_LABELS[p]}</div>
+          <div class="pillar-chip-value ${p}">${pillarScores[p]}</div>
+        </div>`).join('')}
+      </div>
+      <div class="archetype-info">
+        <div class="archetype-label-sm">AI ARCHETYPE</div>
+        <div class="archetype-name-lg">${arch.name}</div>
+        <div class="archetype-desc">${arch.desc}</div>
+        <div class="anchor-gap-row">
+          ${arch.anchor ? `<span class="anchor-chip">ANCHOR: ${[].concat(arch.anchor).map(p=>PILLAR_LABELS[p]).join('+')} </span>` : ''}
+          ${arch.gap ? `<span class="gap-chip">GAP: ${PILLAR_LABELS[arch.gap]}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  } else {
+    html += `<div style="padding:16px;border:2px dashed #ccc;color:var(--muted);font-size:13px;margin-top:16px;">Rate all 6 capabilities to reveal archetype.</div>`;
+  }
+
+  document.getElementById('eval-body').innerHTML = html;
+}
+
+function setRating(learnerIdx, capId, value) {
+  const l = currentSession.learners[learnerIdx];
+  l.ratings[capId] = value;
+  saveSessions();
+  renderTabs();
+  renderLearnerPanel(learnerIdx);
+  showToast('Saved');
+}
+
+function setRemark(learnerIdx, capId, value) {
+  currentSession.learners[learnerIdx].remarks[capId] = value;
+  saveSessions();
+}
+
+function getPillarScores(learner) {
+  const scores = {};
+  PILLARS.forEach(p => {
+    const caps = CAPABILITIES.filter(c => c.pillar === p);
+    const vals = caps.map(c => learner.ratings[c.id]).filter(v => v);
+    scores[p] = vals.length === 2 ? vals[0] + vals[1] : null;
+  });
+  return scores;
+}
+
+// ── SUMMARY ──────────────────────────────────────────────────────────
+function renderSummary() {
+  if (!currentSession) return;
+  document.getElementById('summary-sub').textContent = currentSession.name + ' · ' + currentSession.learners.length + ' learners';
+  let html = `<table class="summary-table">
+    <thead><tr>
+      <th>#</th><th>Name</th>
+      <th class="think">THINK</th><th class="act">ACT</th><th class="create">CREATE</th>
+      <th>Archetype</th><th>Key Remarks</th>
+    </tr></thead><tbody>`;
+  currentSession.learners.forEach((l, i) => {
+    const ps = getPillarScores(l);
+    const arch = (ps.think && ps.act && ps.create) ? deriveArchetype(ps) : null;
+    const allRemarks = Object.entries(l.remarks).filter(([,v]) => v.trim()).map(([k,v]) => {
+      const cap = CAPABILITIES.find(c => c.id === k);
+      return `<b>${cap ? cap.name : k}:</b> ${v}`;
+    }).join('<br>');
+    html += `<tr>
+      <td>${i+1}</td>
+      <td class="name-cell">${l.name}</td>
+      <td class="score-cell think">${ps.think || '—'}</td>
+      <td class="score-cell act">${ps.act || '—'}</td>
+      <td class="score-cell create">${ps.create || '—'}</td>
+      <td class="archetype-cell">${arch ? arch.name : '—'}</td>
+      <td class="remarks-cell">${allRemarks || '<span style="color:#ccc">—</span>'}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('summary-table-wrap').innerHTML = html;
+}
+
+// ── EXPORT ──────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!currentSession) return;
+  const rows = [['Name','THINK','ACT','CREATE','Archetype','Curiosity','Critical Thinking','Self-Direction','Resilience','Judgment','Communication','Remarks']];
+  currentSession.learners.forEach(l => {
+    const ps = getPillarScores(l);
+    const arch = (ps.think && ps.act && ps.create) ? deriveArchetype(ps) : null;
+    const remarks = Object.entries(l.remarks).filter(([,v])=>v.trim()).map(([k,v])=>{
+      const cap = CAPABILITIES.find(c=>c.id===k);
+      return (cap?cap.name:k)+': '+v;
+    }).join(' | ');
+    rows.push([
+      l.name,
+      ps.think||'', ps.act||'', ps.create||'',
+      arch ? arch.name : '',
+      ...CAPABILITIES.map(c => l.ratings[c.id]||''),
+      remarks
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = (currentSession.name || 'session').replace(/[^a-z0-9]/gi,'_') + '_eval.csv';
+  a.click();
+  showToast('CSV exported');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+loadSessions();
+renderHome();
+document.getElementById('bottom-nav').classList.add('hidden');
+</script>
+</body>
+</html>
